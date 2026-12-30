@@ -1,5 +1,17 @@
 name: Web and Chat build lab
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - '*.sln'
+      - 'global.json'
+      - '**/*.props'
+      - '**/*.targets'
+      - '.editorconfig'
+      - '.github/workflows/eshop-build-lab.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -39,6 +51,15 @@ jobs:
           dotnet publish src/Web/Web.csproj -c Release --no-build --no-restore -p:UseAppHost=false -o "$env:BUILD_OUTPUT/WebPublish"
           dotnet publish src/ChatApi/ChatApi.csproj -c Release --no-build --no-restore -p:UseAppHost=false -o "$env:BUILD_OUTPUT/ChatApi"
           [IO.Compression.ZipFile]::CreateFromDirectory("$env:BUILD_OUTPUT/WebPublish", "$env:BUILD_OUTPUT/Web.zip")
+      - name: Package ChatApi Docker image
+        shell: pwsh
+        working-directory: .
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $image = "eshop-chat:${{ github.run_number }}"
+          docker build --pull --platform linux/amd64 --tag $image --file src/ChatApi/Dockerfile "$env:BUILD_OUTPUT/ChatApi"
+          docker save --output "$env:BUILD_OUTPUT/ChatApi.tar" $image
       - uses: actions/upload-artifact@v5
         with:
           name: BuildOutput
