@@ -46,7 +46,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
           $image = "eshop-chat:${{ github.run_number }}"
-          docker build --pull --platform linux/amd64 --tag $image --file src/ChatApi/Dockerfile-Missing "$env:BUILD_OUTPUT/ChatApi"
+          docker build --pull --platform linux/amd64 --tag $image --file src/ChatApi/Dockerfile "$env:BUILD_OUTPUT/ChatApi"
           docker save --output "$env:BUILD_OUTPUT/ChatApi.tar" $image
       - uses: actions/upload-artifact@v5
         with:
