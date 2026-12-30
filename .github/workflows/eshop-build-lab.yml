@@ -39,18 +39,15 @@ jobs:
           dotnet publish src/Web/Web.csproj -c Release --no-build --no-restore -p:UseAppHost=false -o "$env:BUILD_OUTPUT/WebPublish"
           dotnet publish src/ChatApi/ChatApi.csproj -c Release --no-build --no-restore -p:UseAppHost=false -o "$env:BUILD_OUTPUT/ChatApi"
           [IO.Compression.ZipFile]::CreateFromDirectory("$env:BUILD_OUTPUT/WebPublish", "$env:BUILD_OUTPUT/Web.zip")
-      - name: Build Chat container
+      - name: Package ChatApi Docker image
         shell: pwsh
+        working-directory: .
         run: |
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
-          docker build --pull --platform linux/amd64 --file src/ChatApi/Dockerfile --tag "eshop-chat:$" "$env:BUILD_OUTPUT/ChatApi"
-      - name: Save Chat image
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $PSNativeCommandUseErrorActionPreference = $true
-          docker image save --output "$env:BUILD_OUTPUT/ChatApi.tar" "eshop-chat:$"
+          $image = "eshop-chat:${{ github.run_number }}"
+          docker build --pull --platform linux/amd64 --tag $image --file src/ChatApi/Dockerfile "$env:BUILD_OUTPUT/ChatApi"
+          docker save --output "$env:BUILD_OUTPUT/ChatApi.tar" $image
       - uses: actions/upload-artifact@v5
         with:
           name: BuildOutput
