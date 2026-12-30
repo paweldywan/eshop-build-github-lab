@@ -1,5 +1,17 @@
 name: Web and Chat build lab
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - '*.sln'
+      - 'global.json'
+      - '**/*.props'
+      - '**/*.targets'
+      - '.editorconfig'
+      - '.github/workflows/eshop-build-lab.yml'
   workflow_dispatch:
 permissions:
   contents: read
