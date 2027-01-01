@@ -60,7 +60,7 @@ jobs:
           $image = "eshop-chat:${{ github.run_number }}"
           docker build --pull --platform linux/amd64 --tag $image --file src/ChatApi/Dockerfile "$env:BUILD_OUTPUT/ChatApi"
           docker save --output "$env:BUILD_OUTPUT/ChatApi.tar" $image
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with:
           name: BuildOutput
           path: $
